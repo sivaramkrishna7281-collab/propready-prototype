@@ -1,0 +1,189 @@
+<div class="app-container">
+  <header class="global-navigation-bar">
+    <div class="brand-identity-container">
+      <h1 class="brand-header-text">PROP_READY OS</h1>
+      <span class="brand-tagline-subtext">PropVerify Intelligence Engine</span>
+    </div>
+
+    <nav class="navigation-interactive-controls" aria-label="Workspace">
+      <button
+        type="button"
+        class="workspace-tab"
+        [class.active-item]="(currentView$ | async) === 'EXECUTIVE_SUMMARY'"
+        (click)="setWorkspaceView('EXECUTIVE_SUMMARY')">
+        Executive
+      </button>
+      <button
+        type="button"
+        class="workspace-tab"
+        [class.active-item]="(currentView$ | async) === 'LIVE_ENGINE'"
+        (click)="setWorkspaceView('LIVE_ENGINE')">
+        Live Engine
+      </button>
+    </nav>
+  </header>
+
+  <main class="primary-workspace-view-viewport">
+    <ng-container *ngIf="(currentView$ | async) === 'EXECUTIVE_SUMMARY'">
+      <section class="executive-summary-layout-grid animate-fade-in">
+        <div class="corporate-overview-card-container">
+          <div>
+            <span class="section-eyebrow">Market Readiness</span>
+            <h2 class="section-title">Pre-listing intelligence for faster property transactions</h2>
+            <p class="corporate-narrative-paragraph">
+              <strong>PropReady OS</strong> helps estate agents, sellers, and conveyancing teams
+              surface title, disclosure, EPC, cladding, and risk blockers before a buyer is already
+              committed.
+            </p>
+          </div>
+
+          <div class="problem-solution-matrix-grid">
+            <article class="matrix-node-item node-problem">
+              <span class="node-label">Problem</span>
+              <h3>Late-stage discovery slows completions</h3>
+              <p>
+                Critical defects often appear after offer acceptance, increasing fall-through risk
+                and leaving agents with limited time to recover confidence.
+              </p>
+            </article>
+            <article class="matrix-node-item node-solution">
+              <span class="node-label">Solution</span>
+              <h3>Structured evidence before listing</h3>
+              <p>
+                Portfolio diagnostics turn document gaps and property risks into a visible readiness
+                score that teams can action earlier.
+              </p>
+            </article>
+          </div>
+        </div>
+
+        <aside
+          class="operational-analytics-summary-card"
+          *ngIf="macroAnalyticsMetrics$ | async as analytics">
+          <span class="section-eyebrow">Portfolio</span>
+          <h2 class="section-title">Diagnostic totals</h2>
+
+          <div class="macro-analytics-values-grid">
+            <div class="analytics-metric-tile">
+              <span class="metric-label">Monitored volume</span>
+              <span class="metric-value">{{ analytics.totalVolume | number }} m3</span>
+            </div>
+            <div class="analytics-metric-tile">
+              <span class="metric-label">Projected value</span>
+              <span class="metric-value">GBP {{ analytics.totalValue | number }}</span>
+            </div>
+            <div class="analytics-metric-tile">
+              <span class="metric-label">Pipeline P&amp;L</span>
+              <span class="metric-value" [class.negative-pnl]="analytics.totalPnL < 0">
+                GBP {{ analytics.totalPnL | number }}
+              </span>
+            </div>
+            <div class="analytics-metric-tile">
+              <span class="metric-label">Mean readiness</span>
+              <span class="metric-value text-neon-cyan">
+                {{ analytics.meanReadinessScore | number: '1.1-1' }}%
+              </span>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </ng-container>
+
+    <ng-container *ngIf="(currentView$ | async) === 'LIVE_ENGINE'">
+      <section
+        class="live-engine-layout-workspace animate-fade-in"
+        *ngIf="selectedProperty$ | async as activeProperty">
+        <div class="horizontal-kpi-performance-banner">
+          <div class="kpi-banner-node-module">
+            <span class="kpi-node-label">Internal volume</span>
+            <span class="kpi-node-value">{{ activeProperty.internalVolumeM3 }} m3</span>
+          </div>
+          <div class="kpi-banner-node-module">
+            <span class="kpi-node-label">Transaction P&amp;L</span>
+            <span class="kpi-node-value" [class.negative-pnl]="activeProperty.transactionPnLValue < 0">
+              GBP {{ activeProperty.transactionPnLValue | number }}
+            </span>
+          </div>
+          <div class="kpi-banner-node-module">
+            <span class="kpi-node-label">Commercial value</span>
+            <span class="kpi-node-value">GBP {{ activeProperty.commercialRateValue | number }}</span>
+          </div>
+          <div class="kpi-banner-node-module grade-module">
+            <span class="kpi-node-label">NTSELAT grade</span>
+            <span class="kpi-node-value grade-badge">{{ activeProperty.ntselatGrade }}</span>
+          </div>
+        </div>
+
+        <div class="interface-sub-layout-split-grid">
+          <aside class="property-selection-sidebar-panel">
+            <h3 class="panel-header-title">AB12 3CD registry</h3>
+            <div class="scrolling-asset-list-viewport">
+              <ng-container *ngIf="propertyAssetCatalog$ | async as assets">
+                <button
+                  type="button"
+                  class="individual-asset-row-card"
+                  *ngFor="let asset of assets"
+                  [class.selected-active-card]="asset.id === activeProperty.id"
+                  (click)="selectPropertyAsset(asset.id)">
+                  <span class="asset-title-text">{{ asset.name }}</span>
+                  <span class="asset-postcode-tag">{{ asset.postcode }}</span>
+                  <span
+                    class="card-readiness-badge"
+                    [style.border-color]="getScoreColor(asset.readinessScore)">
+                    {{ asset.readinessScore }}%
+                  </span>
+                </button>
+              </ng-container>
+            </div>
+          </aside>
+
+          <section class="map-viewport-canvas-container">
+            <h3 class="panel-header-title">Spatial verification</h3>
+            <div class="embedded-map-frame-wrapper">
+              <iframe
+                title="Selected property location"
+                width="100%"
+                height="100%"
+                frameborder="0"
+                scrolling="no"
+                marginheight="0"
+                marginwidth="0"
+                [src]="mapEmbedUrl$ | async">
+              </iframe>
+            </div>
+          </section>
+
+          <aside class="compliance-metrics-evaluation-panel">
+            <h3 class="panel-header-title">Audit matrix</h3>
+
+            <div class="readiness-gauge" [style.--score]="activeProperty.readinessScore + '%'">
+              <div class="readiness-gauge-inner">
+                <span class="readiness-score">{{ activeProperty.readinessScore }}%</span>
+                <span class="readiness-label">Readiness</span>
+              </div>
+            </div>
+
+            <div class="compliance-checklist">
+              <div class="compliance-row" [class.pass]="activeProperty.compliance.landRegistryVerified">
+                <span class="check-dot"></span>
+                <span>Land Registry verified</span>
+              </div>
+              <div class="compliance-row" [class.pass]="activeProperty.compliance.epcValid">
+                <span class="check-dot"></span>
+                <span>EPC valid</span>
+              </div>
+              <div class="compliance-row" [class.pass]="activeProperty.compliance.lawSocietyDisclosed">
+                <span class="check-dot"></span>
+                <span>Law Society disclosed</span>
+              </div>
+              <div class="compliance-row" [class.pass]="activeProperty.compliance.claddingSignOff">
+                <span class="check-dot"></span>
+                <span>Cladding sign-off</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </ng-container>
+  </main>
+</div>
